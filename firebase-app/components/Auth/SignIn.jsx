@@ -1,6 +1,6 @@
 import "./SignIn.css";
 import { useNavigate } from "react-router-dom";
-import { signInWithEmailPassword } from "../../firebase";
+import { signInWithEmailPassword, updateUser } from "../../firebase";
 import { useRef } from "react";
 
 export default function SignIn() {
@@ -13,12 +13,14 @@ export default function SignIn() {
         <input type="email" placeholder="Email" ref={email} />
         <input type="password" placeholder="Password" ref={password} />
         <button
-          onClick={() =>
-            signInWithEmailPassword(
-              email.current.value,
-              password.current.value,
-              navigate
-            )
+          onClick={
+            () =>
+              signInWithEmailPassword(
+                email.current.value,
+                password.current.value,
+                navigate
+              )
+            // updateUser()
           }
         >
           Sign In

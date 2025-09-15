@@ -1,5 +1,12 @@
 import { initializeApp } from "firebase/app";
-import { getFirestore, getDocs, collection, addDoc } from "firebase/firestore";
+import {
+  getFirestore,
+  getDocs,
+  collection,
+  addDoc,
+  doc,
+  setDoc,
+} from "firebase/firestore";
 import { signInWithEmailAndPassword, getAuth } from "firebase/auth";
 
 const firebaseConfig = {
@@ -14,6 +21,7 @@ const firebaseConfig = {
 
 // Initialize Firebase
 export const app = initializeApp(firebaseConfig);
+
 export const store = getFirestore(app);
 export const auth = getAuth(app);
 
@@ -46,3 +54,57 @@ export const signInWithEmailPassword = (email, password, navigate) => {
 // document - data(key-value),collection
 
 // collection --> docs(unique id, doc id)
+
+export const updateUser = async () => {
+  const userRef = collection(store, "users");
+  await setDoc(doc(userRef, "user-test-2"), {
+    email: "user-test-new@gmail.com",
+    password: "123456",
+  });
+};
+
+// doc id - unique id
+// setDoc - you can define doc id by your self.
+// set doc ==> doc id same - update, polymorphism
+// set doc ==> doc id defferent - add
+
+// chat app
+// page - 1
+// sign in
+//     --> Sign in with email and password
+//     --> Sign in google
+//          BEnD--> user info add in firestore
+// --> after sign in --> users list
+// sign up
+//     --> sign up with email and password
+
+// user-list
+//  --> display username/phone/email/
+//  --> display profile photo - dummy
+// --> on click of a user --> chat page
+
+// chat-page
+// current user + on click user = display
+
+// firestore structure
+
+// collection(to hold multiple docs) -> doc(to hold info,key value) -> collection -> doc
+
+// chatroom(main collection of chat)
+//                                   --> doc()
+//                                        --> chats(all chat of two user)
+
+// chatroom
+// doc(raj_jay)
+// chats
+// (msg,sender:(current user),receiver:(on click user),time,isSeen:false,isEdited:false)
+//  1:hii
+//  2:hello
+//  3: good morning
+
+
+// raj -> jay
+// jay -> raj
+
+
+// hii ---> 899

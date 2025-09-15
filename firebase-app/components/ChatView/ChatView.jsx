@@ -59,10 +59,12 @@ export default function ChatView() {
   };
 
   const handleDeleteMessage = (id) => {
-    deleteDoc(doc(store, "chats", id)).then(() => {
-      handleGetMessages(); //
-      alert("message deleted !");
-    });
+    deleteDoc(doc(store, "chats", id))
+      .then(() => {
+        handleGetMessages(); //
+        alert("message deleted !");
+      })
+      .catch((err) => alert(err));
   };
 
   useEffect(() => {
