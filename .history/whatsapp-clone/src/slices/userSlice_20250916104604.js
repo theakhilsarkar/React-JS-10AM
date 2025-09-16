@@ -1,0 +1,27 @@
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import {getDo} from "firebase/firestore";
+
+// todo fetch users
+// syntax - mainState/processName
+// ex. users/fetchProducts
+const fetchUsers = createAsyncThunk("users/fetchUsers", async () => {});
+// todo add users
+// todo update users
+// todo delete users
+
+const initialState = {
+  // past, presence, future
+  // pending,fullfilled,rejected
+  users: [], // users stored in firestore
+  isLoading: true, // to handle data delay
+  error: null,
+};
+
+const userSlice = createSlice({
+  name: "users",
+  initialState,
+  reducers: {}, // syncronous process
+  extraReducers: {}, // asyncronous process
+});
+
+export default userSlice.reducer;
