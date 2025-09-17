@@ -1,0 +1,64 @@
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { getDocs, collection, addDoc } from "firebase/firestore";
+import { store } from "../firebase/firebase";
+
+// fetch users
+// syntax - mainState/processName
+// ex. users/fetchProducts
+export const fetchUsers = createAsyncThunk("users/fetchUsers", async () => {
+  const querySnapshot = await getDocs(collection(store, "users"));
+  const users = querySnapshot.docs.map((doc) => doc.data());
+  return users;
+});
+// todo add users
+export const addUser = createAsyncThunk(
+  "users/addUser",
+  async (email, password, name) => {
+    const docRef = await addDoc(collection(store, "users"), {
+      email: email,
+      password: password,
+      name: name,
+    });
+    return docRef;
+  }
+);
+// todo update users
+// todo delete users
+
+const initialState = {
+  // past, presence, future
+  // pending,fullfilled,rejected
+  users: [], // users stored in firestore
+  isLoading: true, // to handle data delay
+  error: null,
+};
+
+const userSlice = createSlice({
+  name: "users",
+  initialState,
+  reducers: {}, // syncronous process
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchUsers.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(fetchUsers.fulfilled, (state, action) => {
+        state.users = action.payload;
+        state.isLoading = false;
+      })
+      .addCase(fetchUsers.pending, (state, action) => {
+        state.error = "Cant fetch users !!";
+      })
+      .addCase(addUser.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(addUser.fulfilled, (state, action) => {
+        // const { id, user } = action.payload;
+        const id = action.payload.id;
+        const user = action.payload.data();
+        state.users.push({});
+      });
+  }, // asyncronous process
+});
+
+export default userSlice.reducer;

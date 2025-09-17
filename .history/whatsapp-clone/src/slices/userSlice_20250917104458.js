@@ -1,0 +1,97 @@
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import {
+  getDocs,
+  collection,
+  addDoc,
+  deleteDoc,
+  doc,
+} from "firebase/firestore";
+import { store, auth } from "../firebase/firebase";
+
+// fetch users
+// syntax - mainState/processName
+// ex. users/fetchProducts
+export const fetchUsers = createAsyncThunk("users/fetchUsers", async () => {
+  const querySnapshot = await getDocs(collection(store, "users"));
+  const users = querySnapshot.docs.map((doc) => doc.data());
+  return users;
+});
+
+// add users --> firestore
+export const addUser = createAsyncThunk(
+  "users/addUser",
+  async (email, password, name) => {
+    const docRef = await addDoc(collection(store, "users"), {
+      email: email,
+      password: password,
+      name: name,
+    });
+    return docRef;
+  }
+);
+// todo update users
+export const updateUser = () => {};
+// delete users
+export const deleteUser = createAsyncThunk("users/deleteUser", async (id) => {
+  await deleteDoc(doc(store, "users", id));
+  return id;
+});
+
+const initialState = {
+  // past, presence, future
+  // pending,fullfilled,rejected
+  users: [], // users stored in firestore
+  isLoading: true, // to handle data delay
+  error: null,
+};
+
+const userSlice = createSlice({
+  name: "users",
+  initialState,
+  reducers: {}, // syncronous process
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchUsers.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(fetchUsers.fulfilled, (state, action) => {
+        state.users = action.payload;
+        state.isLoading = false;
+      })
+      .addCase(fetchUsers.rejected, (state, action) => {
+        state.error = "Cant fetch users !!";
+        state.isLoading = false;
+      })
+      .addCase(addUser.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(addUser.fulfilled, (state, action) => {
+        // const { id, user } = action.payload;
+        const id = action.payload.id;
+        const user = action.payload.data();
+        state.users.push({ "user-id": id, ...user });
+        state.isLoading = false;
+      })
+      .addCase(addUser.rejected, (state) => {
+        state.error = "geting error while add user !";
+        state.isLoading = false;
+      })
+      .addCase(deleteUser.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(deleteUser.fulfilled, (state, action) => {
+        const id = action.payload;
+        state.users = state.users.filter((user) => user.id != id);
+        state.isLoading = false;
+      })
+      .addCase(deleteUser.rejected, (state) => {
+        state.error = "geting error white deleting user...";
+        state.isLoading = false;
+      });
+  }, // asyncronous process
+});
+
+export default userSlice.reducer;
+
+
+// firestore -->
