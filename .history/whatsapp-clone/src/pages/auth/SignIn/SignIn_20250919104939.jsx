@@ -1,0 +1,21 @@
+import React, { useRef } from "react";
+import { signInUser } from "../../../slices/userSlice";
+
+export default function SignIn() {
+  const emailRef = useRef("");
+  const passwordRef = useRef("");
+  const handleSignIn = () => {
+    console.log("check - 1");
+    const email = emailRef.current.value;
+    const password = passwordRef.current.value;
+    signInUser(email, password);
+  };
+  return (
+    <div>
+      <h1>Sign In Page</h1>
+      <input type="email" ref={emailRef} />
+      <input type="text" ref={passwordRef} />
+      <button onClick={handleSignIn}>Sign In</button>
+    </div>
+  );
+}

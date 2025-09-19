@@ -1,0 +1,154 @@
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import {
+  getDocs,
+  collection,
+  addDoc,
+  deleteDoc,
+  doc,
+} from "firebase/firestore";
+import { store, auth } from "../firebase/firebase";
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+} from "firebase/auth";
+
+// todo create user signup - auth
+const signUpUser = async (email, password) => {
+  const userCredential = await createUserWithEmailAndPassword(
+    auth,
+    email,
+    password
+  );
+  return userCredential.user; // email,displayName,profile
+};
+// todo authenticate user signin - auth
+// const signInUser = async (email, password) => {
+//   const userCredential = await signInWithEmailAndPassword(email, password);
+//   return userCredential.user;
+// };
+
+export const signInUser = createAsyncThunk(
+  "users/signIn",
+  async (email, password) => {
+    const userCredential = await signInWithEmailAndPassword(email, password);
+    return userCredential.user;
+  }
+);
+
+// auth --> done --> email
+// store --> email
+
+// fetch users
+// syntax - mainState/processName
+// ex. users/fetchProducts
+export const fetchUsers = createAsyncThunk("users/fetchUsers", async () => {
+  const querySnapshot = await getDocs(collection(store, "users"));
+  const users = querySnapshot.docs.map((doc) => doc.data());
+  return users;
+});
+
+// add users --> firestore
+export const addUser = createAsyncThunk(
+  "users/addUser",
+  async (email, password, name) => {
+    const user = signUpUser(email, password);
+    if (user) {
+      const docRef = await addDoc(collection(store, "users"), {
+        email: email,
+        password: password,
+        name: name,
+      });
+      return docRef;
+    }
+    return null;
+  }
+);
+
+// todo update users
+export const updateUser = () => {};
+// delete users
+export const deleteUser = createAsyncThunk("users/deleteUser", async (id) => {
+  await deleteDoc(doc(store, "users", id));
+  return id;
+});
+
+const initialState = {
+  // past, presence, future
+  // pending,fullfilled,rejected
+  currentUser: {}, // for handle current user
+  users: [], // users stored in firestore
+  isLoading: true, // to handle data delay
+  error: null,
+};
+
+const userSlice = createSlice({
+  name: "users",
+  initialState,
+  reducers: {}, // syncronous process
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchUsers.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(fetchUsers.fulfilled, (state, action) => {
+        state.users = action.payload;
+        state.isLoading = false;
+      })
+      .addCase(fetchUsers.rejected, (state, action) => {
+        state.error = "Cant fetch users !!";
+        state.isLoading = false;
+      })
+      .addCase(addUser.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(addUser.fulfilled, (state, action) => {
+        // const { id, user } = action.payload;
+        const id = action.payload.id;
+        const user = action.payload.data();
+        state.currentUser = { "user-id": id, ...user };
+        state.users.push({ "user-id": id, ...user });
+        state.isLoading = false;
+      })
+      .addCase(addUser.rejected, (state) => {
+        state.error = "geting error while add user !";
+        state.isLoading = false;
+      })
+      .addCase(deleteUser.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(deleteUser.fulfilled, (state, action) => {
+        const id = action.payload;
+        state.users = state.users.filter((user) => user.id != id);
+        state.isLoading = false;
+      })
+      .addCase(deleteUser.rejected, (state) => {
+        state.error = "geting error white deleting user...";
+        state.isLoading = false;
+      })
+      .addCase(signInUser.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(signInUser.fulfilled, (state, action) => {
+        const user = action.payload;
+        state.currentUser = state.users.find(
+          (value) => value.email == user.email
+        );
+        state.isLoading = false;
+        // for (let i = 0; i < state.users.length; i++) {
+        //   if (state.users[i].email == user.email) {
+        //     state.currentUser = state.users[i];
+        //   }
+        // }
+      })
+      .addCase(signInUser.rejected, (state) => {
+        state.error = "user not found !!";
+        state.isLoading = false;
+      });
+  }, // asyncronous process
+});
+
+export default userSlice.reducer;
+
+// firestore -->
+// signin - fetch,check
+// signup - add data i firestore
