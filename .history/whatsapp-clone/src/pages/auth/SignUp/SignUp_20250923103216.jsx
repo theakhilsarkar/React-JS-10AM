@@ -1,0 +1,26 @@
+import React, { useRef } from "react";
+import { addUser } from '../../../slices/userSlice'
+import moduleName from 're'
+
+export default function SignUp() {
+  const nameRef = useRef("");
+  const emailRef = useRef("");
+  const passwordRef = useRef("");
+
+  const handleSignUp = () => {
+    const name = nameRef.current.value;
+    const email = emailRef.current.value;
+    const password = passwordRef.current.value;
+    addUser({ name, email, password });
+  }
+
+  return (
+    <div>
+      <h1>Sign Up Page</h1>
+      <input type="name" placeholder="Name" ref={nameRef} />
+      <input type="email" placeholder="Email" ref={emailRef} />
+      <input type="password" placeholder="Password" ref={passwordRef} />
+      <button onClick={handleSignUp}>Sign Up</button>
+    </div>
+  );
+}

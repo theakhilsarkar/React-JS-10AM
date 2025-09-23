@@ -1,0 +1,26 @@
+import React, { useEffect } from "react";
+import { useDispatch, useSelector } from 'react-redux'
+import { fetchUsers } from '../../slices/userSlice'
+
+export default function Home() {
+  const dispatch = useDispatch();
+  const { users } = useSelector((state) => state.users);
+
+  const handleFetchUsers = () => {
+    dispatch(fetchUsers())
+  }
+
+  useEffect(() => {
+    handleFetchUsers();
+  }, []);
+  return (
+    <div>
+      <h1>Home Page</h1>
+      <div>
+        {
+          users.map((user) => <p>{user.email}</p>)
+        }
+      </div>
+    </div>
+  );
+}

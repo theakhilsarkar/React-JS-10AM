@@ -12,14 +12,19 @@ import {
   signInWithEmailAndPassword,
 } from "firebase/auth";
 
-// todo create user signup - auth
+// create user signup - auth
 const signUpUser = async (email, password) => {
   const userCredential = await createUserWithEmailAndPassword(
     auth,
     email,
     password
   );
-  return userCredential.user; // email,displayName,profile
+  const user = {
+    email: userCredential.user.email,
+    displayName: userCredential.user.displayName,
+    image: userCredential.user.photoURL,
+  }; // email,displayName,profile
+  return user;
 };
 // todo authenticate user signin - auth
 // const signInUser = async (email, password) => {
@@ -54,7 +59,12 @@ export const signInUser = createAsyncThunk(
 // ex. users/fetchProducts
 export const fetchUsers = createAsyncThunk("users/fetchUsers", async () => {
   const querySnapshot = await getDocs(collection(store, "users"));
-  const users = querySnapshot.docs.map((doc) => doc.data());
+  const users = querySnapshot.docs.map((doc) => {
+    return {
+      ...doc.data(),
+      id: doc.id
+    }
+  });
   return users;
 });
 
@@ -62,21 +72,23 @@ export const fetchUsers = createAsyncThunk("users/fetchUsers", async () => {
 export const addUser = createAsyncThunk(
   "users/addUser",
   async ({ email, password, name }) => {
+    console.log("---- test 1");
     const user = signUpUser(email, password);
     if (user) {
+      console.log("---- test 2");
       const docRef = await addDoc(collection(store, "users"), {
         email: email,
         password: password,
         name: name,
       });
-      return docRef;
+      return { id: docRef.id, name: name, email: email, password: password };
     }
     return null;
   }
 );
 
 // todo update users
-export const updateUser = () => {};
+export const updateUser = () => { };
 // delete users
 export const deleteUser = createAsyncThunk("users/deleteUser", async (id) => {
   await deleteDoc(doc(store, "users", id));
@@ -113,10 +125,12 @@ const userSlice = createSlice({
     });
     builder.addCase(addUser.fulfilled, (state, action) => {
       // const { id, user } = action.payload;
-      const id = action.payload.id;
-      const user = action.payload.data();
-      state.currentUser = { "user-id": id, ...user };
-      state.users.push({ "user-id": id, ...user });
+      console.log("---------");
+      const user = action.payload;
+      console.log(user);
+      state.currentUser = user;
+      console.log(state.currentUser);
+      state.users.push(user);
       state.isLoading = false;
     });
     builder.addCase(addUser.rejected, (state) => {
