@@ -1,6 +1,10 @@
 import React, { useRef } from "react";
 import { addUser } from '../../../slices/userSlice'
 import { useDispatch, useSelector } from 'react-redux'
+import { createChat } from '../../../slices/chatSlice';
+import { store } from '../../../firebase/firebase'
+import { setDoc, collection, doc } from 'firebase/firestore'
+
 
 export default function SignUp() {
   const { currentUser, users } = useSelector(state => state.users);
@@ -19,6 +23,18 @@ export default function SignUp() {
 
   return (
     <div>
+
+      <button onClick={async () => {
+        dispatch(createChat());
+        // await setDoc(doc(store, "cities", "LA"), {
+        //   name: "Los Angeles",
+        //   state: "CA",
+        //   country: "USA"
+        // });
+      }}>Create Chat</button>
+
+
+
       <h1>Sign Up Page</h1>
       <h2>{currentUser.id}</h2>
       <input type="name" placeholder="Name" ref={nameRef} />

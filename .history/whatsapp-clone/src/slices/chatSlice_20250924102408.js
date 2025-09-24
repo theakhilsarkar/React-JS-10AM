@@ -1,0 +1,34 @@
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+
+
+// home
+// users --> click --> chat page --> (current user --> click user)
+
+
+//todo fetch messages
+//todo send message
+// collection -> document -> collection -> document
+// chatroom - (all users chat) - collection
+// 
+const sendMessage = createAsyncThunk("chat/sendMessage", () => {
+
+ });
+
+
+//todo edit message
+//todo delete message
+
+
+const initialState = {
+    isLoding: true,
+    error: null,
+    chats: []
+};
+
+//todo chat slice
+const chatSlice = createSlice({
+    name: "chats",
+    initialState,
+    reducers: {},
+    extraReducers: (builder) => { }
+});
