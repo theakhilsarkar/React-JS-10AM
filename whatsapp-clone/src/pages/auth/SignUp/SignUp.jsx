@@ -26,11 +26,6 @@ export default function SignUp() {
 
       <button onClick={async () => {
         dispatch(createChat());
-        // await setDoc(doc(store, "cities", "LA"), {
-        //   name: "Los Angeles",
-        //   state: "CA",
-        //   country: "USA"
-        // });
       }}>Create Chat</button>
 
 

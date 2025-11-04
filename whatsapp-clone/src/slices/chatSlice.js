@@ -22,12 +22,18 @@ import { setDoc, collection, doc } from 'firebase/firestore'
 //   allow read, write: if true;
 // }
 
-// aleena rais 
+// aleena rais
 
 export const createChat = createAsyncThunk("chat/createChat", async () => {
-    await setDoc(doc(store, "chatroom", "admin@gmail.com"), {
-        sender: "admin@gmail.com"
-    });
+    // chatroom -> user-id -> chats -> all chats
+    console.log("step - 1");
+    setDoc(doc(store, "chatroom", "admin@gmail.com", "chats"), {
+        sender: "admin@gmail.com",
+        msg: "how are you !"
+    }).then(() => alert("message added !")).catch(err => alert("cant add message ", err));
+
+    console.log("step - 2");
+
     return sender;
 });
 
